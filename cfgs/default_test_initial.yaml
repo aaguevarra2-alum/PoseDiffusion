@@ -1,0 +1,65 @@
+seed: 0
+exp_name: exp001_test
+
+test_initial:
+    # Please Specify Your Own Path
+    CO3D_DIR: "/home/arj/code/datasets/pcd_train"
+    CO3D_ANNOTATION_DIR: "/home/arj/code/datasets/pcd_train"
+    resume_ckpt: "/home/arj/code/datasets/pcd_train/ckpt_000000"
+    
+    random_order: True
+    num_frames: 20
+
+    ##########################
+
+    img_size: 224
+    category: unknown
+
+    normalize_cameras: False
+    persistent_workers: True
+
+    preload_image: False
+    cudnnbenchmark: False
+    first_camera_transform: True
+    min_num_images: 20
+    compute_optical: True
+
+GGS:
+    enable: False
+    start_step: 10
+    learning_rate: 0.01
+    iter_num: 100
+    sampson_max: 10
+    min_matches: 10
+    alpha: 0.0001
+
+
+
+debug: False
+
+
+MODEL:
+    _target_: models.PoseDiffusionModel
+
+    pose_encoding_type: absT_quaR_logFL
+
+    IMAGE_FEATURE_EXTRACTOR: 
+        _target_: models.PointNet2_ssg_double
+        # modelname: "dino_vits16"
+        # freeze: False
+
+    DENOISER: 
+        _target_: models.Denoiser
+        TRANSFORMER:
+            _target_:               models.TransformerEncoderWrapper
+            d_model:                256
+            nhead:                  4
+            dim_feedforward:        512
+            num_encoder_layers:     8
+            dropout:                0.1
+            batch_first:            True
+            norm_first:             True
+
+    DIFFUSER:
+        _target_: models.GaussianDiffusion
+        beta_schedule: custom
